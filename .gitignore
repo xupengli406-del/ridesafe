@@ -1,0 +1,19 @@
+# Video files (too large for GitHub)
+*.mp4
+
+# Temp files
+temp_clips/
+
+# IDE
+.idea/
+
+# Rokid license (sensitive)
+*.lc
+
+# Python
+__pycache__/
+*.pyc
+
+# OS
+.DS_Store
+Thumbs.db

@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black">
+    <meta name="theme-color" content="#000000">
+    <title>骑行安全 HUD</title>
+    <link rel="manifest" href="manifest.json">
+    <link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🚴</text></svg>">
+    <link rel="stylesheet" href="css/hud.css">
+</head>
+<body>
+    <!-- 设置页面 -->
+    <div id="setup">
+        <div class="setup-content">
+            <div class="setup-icon">
+                <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#00cc66" stroke-width="1.5">
+                    <circle cx="12" cy="12" r="10"/>
+                    <path d="M12 6v6l4 2"/>
+                </svg>
+            </div>
+            <h1>RideSafe</h1>
+            <p class="subtitle">360 盲区实时警报</p>
+            <div class="input-group">
+                <label for="ip-input">开发板地址</label>
+                <input id="ip-input" type="text" placeholder="例如 192.168.1.100" value="192.168.1.100">
+            </div>
+            <button id="start-btn" onclick="startRide()">连接并开始骑行</button>
+            <button id="demo-btn" onclick="showDemoPanel()">场景演示模式</button>
+            <div id="setup-status" class="status-text">未连接</div>
+        </div>
+    </div>
+
+    <!-- HUD 显示（正式骑行模式，全屏） -->
+    <div id="hud-container" style="display:none">
+        <div id="hud-status">未连接</div>
+        <div id="hud-center">
+            <div id="direction-arrow"></div>
+            <div id="direction">安全</div>
+            <div id="distance"></div>
+            <div id="object-type"></div>
+        </div>
+        <div id="event-count">0</div>
+        <button id="stop-btn" onclick="stopRide()">停止</button>
+    </div>
+
+    <!-- 演示模式：上方 HUD 预览 + 下方按钮面板 -->
+    <div id="demo-mode" style="display:none">
+        <div id="demo-hud">
+            <div id="demo-arrow"></div>
+            <div id="demo-direction">安全</div>
+            <div id="demo-distance"></div>
+            <div id="demo-object-type"></div>
+        </div>
+        <div id="demo-panel">
+            <div class="demo-section">
+                <h3>威胁等级</h3>
+                <div class="demo-row">
+                    <button class="demo-btn severity-low" onclick="demoAlert('low','rear',10)">低 10m</button>
+                    <button class="demo-btn severity-medium" onclick="demoAlert('medium','left_rear',6)">中 6m</button>
+                    <button class="demo-btn severity-high" onclick="demoAlert('high','left_rear',3)">高 3m</button>
+                    <button class="demo-btn severity-critical" onclick="demoAlert('critical','rear',1)">紧急 1m</button>
+                </div>
+            </div>
+
+            <div class="demo-section">
+                <h3>来车方向（影石X5 360水平覆盖）</h3>
+                <div class="demo-row">
+                    <button class="demo-btn" onclick="demoAlert('high','left_rear',3)">左后方</button>
+                    <button class="demo-btn" onclick="demoAlert('high','rear',3)">正后方</button>
+                    <button class="demo-btn" onclick="demoAlert('high','right_rear',3)">右后方</button>
+                </div>
+                <div class="demo-row">
+                    <button class="demo-btn" onclick="demoAlert('high','left',3)">左侧</button>
+                    <button class="demo-btn" onclick="demoAlert('high','right',3)">右侧</button>
+                </div>
+            </div>
+
+            <div class="demo-section">
+                <h3>车辆类型</h3>
+                <div class="demo-row">
+                    <button class="demo-btn" onclick="demoAlert('high','left_rear',3,'car')">小汽车</button>
+                    <button class="demo-btn" onclick="demoAlert('high','rear',3,'truck')">卡车</button>
+                    <button class="demo-btn" onclick="demoAlert('medium','right_rear',6,'motorcycle')">摩托车</button>
+                    <button class="demo-btn" onclick="demoAlert('low','rear',10,'bicycle')">自行车</button>
+                </div>
+            </div>
+
+            <div class="demo-section">
+                <h3>复合场景</h3>
+                <div class="demo-row">
+                    <button class="demo-btn severity-critical" onclick="demoAlert('critical','left_rear',0.8,'truck')">卡车逼近 0.8m</button>
+                    <button class="demo-btn severity-high" onclick="demoAlert('high','right_rear',2.5,'car')">右后超车 2.5m</button>
+                </div>
+                <div class="demo-row">
+                    <button class="demo-btn" onclick="demoSequence()">递进演示</button>
+                    <button class="demo-btn" onclick="demoClearHUD()">恢复安全</button>
+                </div>
+            </div>
+
+            <button class="demo-back-btn" onclick="hideDemoPanel()">返回</button>
+        </div>
+    </div>
+
+    <script src="js/wakelock.js"></script>
+    <script src="js/websocket.js"></script>
+    <script src="js/hud.js"></script>
+    <script src="js/audio.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>
